@@ -1,0 +1,49 @@
+@PipelineLab_HostAddress = http://localhost:5136
+@ApiKey = YourApiKeyHere
+
+### 1. Correct key → expect 200
+GET {{PipelineLab_HostAddress}}/api/test/ok
+X-Api-Key: {{ApiKey}}
+
+### 2. No key → expect 401
+GET {{PipelineLab_HostAddress}}/api/test/ok
+
+### 3. Wrong key → expect 401
+GET {{PipelineLab_HostAddress}}/api/test/ok
+X-Api-Key: wrong-key
+
+### 4. Slow endpoint → expect 200, about 1500 ms in the timing log
+GET {{PipelineLab_HostAddress}}/api/test/slow
+X-Api-Key: {{ApiKey}}
+
+### 5. Boom → expect 500 with JSON error and traceId
+GET {{PipelineLab_HostAddress}}/api/test/boom
+X-Api-Key: {{ApiKey}}
+
+### 6. Public, no key → expect 200 (only after milestone 4's ExcludedPaths)
+GET {{PipelineLab_HostAddress}}/api/test/public
+
+
+###
+GET {{PipelineLab_HostAddress}}/api/test/lifetime
+X-Api-Key: {{ApiKey}}
+
+###
+GET {{PipelineLab_HostAddress}}/api/test/lifetime
+X-Api-Key: {{ApiKey}}
+
+###
+GET {{PipelineLab_HostAddress}}/api/test/missing
+X-Api-Key: {{ApiKey}}
+
+###
+GET {{PipelineLab_HostAddress}}/api/test/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+### Wrong password
+POST {{PipelineLab_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "wrong" }
