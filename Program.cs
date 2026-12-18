@@ -6,6 +6,7 @@ using PipelineLab.Extensions;
 using PipelineLab.Filters;
 using PipelineLab.Middleware;
 using PipelineLab.Services;
+using PipelineLab.Workers;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +35,8 @@ builder.Services.AddScoped<OperationReporter>();
 builder.Services.AddScoped<AuditFilter>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddHostedService<OrderStatsWorker>();
+builder.Services.AddOrderStats(builder.Configuration);
 
 //builder.Services.AddScoped<RequestTimingMiddleware>();
 var app = builder.Build();

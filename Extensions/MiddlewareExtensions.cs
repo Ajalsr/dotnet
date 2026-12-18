@@ -62,6 +62,16 @@ public static class MiddlewareExtensions
         return services;
     }
 
+    public static IServiceCollection AddOrderStats(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<OrderStatsOptions>()
+            .Bind(configuration.GetSection(OrderStatsOptions.SectionName))
+            .Validate( o => o.IntervalSeconds >= 5, "OrderStats: IntervalSeconds must be greater than or equal to 5.")
+            .ValidateOnStart();
+
+        return services;
+    }
+
 
 
 }
